@@ -1,0 +1,436 @@
+/* 1. CSS 기본 변수 설정 */
+:root {
+    --primary-color: #2563eb;
+    --background-color: #f0f4f8;
+    --text-color: #1f2937;
+    --font-family: Arial, sans-serif;
+    --spacing: 16px;
+}
+
+/* 2. 웹페이지 기본 스타일 */
+body {
+    background-color: var(--background-color);
+    color: var(--text-color);
+    font-family: var(--font-family);
+    margin: 0;
+}
+/* 3. Header와 Navigation 디자인 */
+header {
+    background-color: var(--primary-color);
+    color: white;
+    padding: var(--spacing);
+}
+
+nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing);
+    list-style: none;
+    padding: 0;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+}
+/* 4. Hero 영역 디자인 */
+#hero {
+    background-color: #dbeafe;
+    text-align: center;
+    padding: 60px 20px;
+}
+
+#hero h1 {
+    color: var(--primary-color);
+    font-size: 36px;
+}
+
+#hero a {
+    display: inline-block;
+    background-color: var(--primary-color);
+    color: white;
+    padding: 12px 24px;
+    border-radius: 8px;
+    text-decoration: none;
+}
+/* 5. About 영역 디자인 */
+#about {
+    background-color: white;
+    max-width: 800px;
+    margin: 30px auto;
+    padding: 30px;
+    text-align: center;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+#about h2 {
+    color: var(--primary-color);
+}
+
+#about img {
+    border-radius: 50%;
+}
+/* 6. Skills 영역 디자인 */
+#skills {
+    text-align: center;
+    padding: 30px 20px;
+}
+
+#skills h2 {
+    color: var(--primary-color);
+}
+
+#skills ul {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: var(--spacing);
+    list-style: none;
+    padding: 0;
+}
+
+#skills li {
+    background-color: #dbeafe;
+    color: var(--primary-color);
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-weight: bold;
+}
+/* 7. Projects 영역 디자인 */
+#projects {
+    max-width: 1100px;
+    margin: 30px auto;
+    padding: 30px 20px;
+    text-align: center;
+}
+
+#projects h2 {
+    color: var(--primary-color);
+}
+
+#project-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: var(--spacing);
+}
+
+.project-card {
+    background-color: white;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+/* 8. Contact 영역 디자인 */
+#contact {
+    max-width: 600px;
+    margin: 30px auto;
+    padding: 30px;
+    background-color: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+#contact h2 {
+    color: var(--primary-color);
+    text-align: center;
+}
+
+#contact-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+#contact-form input,
+#contact-form textarea {
+    padding: 12px;
+    border: 1px solid #cccccc;
+    border-radius: 6px;
+    font: inherit;
+}
+
+#contact-form textarea {
+    min-height: 100px;
+}
+
+#contact-form button {
+    background-color: var(--primary-color);
+    color: white;
+    padding: 12px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+/* 9. Footer 영역 디자인 */
+footer {
+    background-color: #1e293b;
+    color: white;
+    text-align: center;
+    padding: 24px 20px;
+    margin-top: 30px;
+}
+
+footer a {
+    color: white;
+    text-decoration: none;
+}
+/* 10. Hover 및 Transition 효과 */
+#hero a,
+#contact-form button,
+.project-card {
+    transition: background-color 0.3s, transform 0.3s;
+}
+
+#hero a:hover,
+#contact-form button:hover {
+    background-color: #1e40af;
+    transform: scale(1.05);
+}
+
+.project-card:hover {
+    transform: translateY(-5px);
+}
+
+nav a:hover,
+footer a:hover {
+    text-decoration: underline;
+}
+/* 11. 반응형 웹 디자인 */
+
+/* 모바일 기본 설정 */
+* {
+    box-sizing: border-box;
+}
+
+#about,
+#contact {
+    width: 90%;
+}
+
+#hero h1 {
+    font-size: 28px;
+}
+
+#project-list {
+    grid-template-columns: 1fr;
+}
+
+/* 태블릿 화면 */
+@media (min-width: 768px) {
+    #hero h1 {
+        font-size: 32px;
+    }
+
+    #project-list {
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    }
+}
+
+/* 컴퓨터 화면 */
+@media (min-width: 1024px) {
+    #hero h1 {
+        font-size: 36px;
+    }
+
+    #hero {
+        padding: 80px 20px;
+    }
+}
+/* 12. 햄버거 메뉴 디자인 */
+#menu-toggle {
+    display: block;
+    background: transparent;
+    color: white;
+    border: none;
+    font-size: 28px;
+    cursor: pointer;
+}
+
+#nav-menu {
+    display: none;
+    width: 100%;
+    flex-direction: column;
+}
+
+#nav-menu.active {
+    display: flex;
+}
+
+@media (min-width: 768px) {
+    #menu-toggle {
+        display: none;
+    }
+
+    #nav-menu {
+        display: flex;
+        width: auto;
+        flex-direction: row;
+    }
+}
+
+/* 13. 다크 모드 디자인 */
+
+/* 라이트 모드 색상 변수 */
+:root {
+    --card-color: #ffffff;
+    --hero-color: #dbeafe;
+    --heading-color: #2563eb;
+    --border-color: #cccccc;
+}
+
+/* 다크 모드 색상 변수 */
+[data-theme="dark"] {
+    --background-color: #111827;
+    --text-color: #f1f5f9;
+    --card-color: #1e293b;
+    --hero-color: #1e293b;
+    --heading-color: #93c5fd;
+    --border-color: #64748b;
+}
+
+/* 색상 변수 적용 */
+#hero,
+#skills li {
+    background-color: var(--hero-color);
+}
+
+#about,
+#contact,
+.project-card {
+    background-color: var(--card-color);
+}
+
+#hero h1,
+#about h2,
+#skills h2,
+#skills li,
+#projects h2,
+#contact h2 {
+    color: var(--heading-color);
+}
+
+#contact-form input,
+#contact-form textarea {
+    background-color: var(--card-color);
+    color: var(--text-color);
+    border-color: var(--border-color);
+}
+
+[data-theme="dark"] header {
+    background-color: #1e293b;
+}
+/* 14. 다크 모드 버튼 디자인 */
+#theme-toggle {
+    background: transparent;
+    border: 1px solid white;
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 20px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+#theme-toggle:hover {
+    background-color: rgba(255, 255, 255, 0.2);
+}
+/* 14. 맨 위로 이동하는 버튼 */
+#scroll-top {
+    display: none;
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    width: 48px;
+    height: 48px;
+    background-color: var(--primary-color);
+    color: white;
+    border: none;
+    border-radius: 50%;
+    font-size: 24px;
+    cursor: pointer;
+    z-index: 1000;
+    transition: opacity 0.3s;
+}
+
+#scroll-top.active {
+    display: block;
+}
+
+#scroll-top:hover {
+    opacity: 0.8;
+}
+/* 15. 스크롤에 따른 헤더 배경색 변경 */
+header {
+    position: sticky;
+    top: 0;
+    z-index: 999;
+    transition: background-color 0.3s;
+}
+
+header.scrolled {
+    background-color: #1e3a8a;
+}
+/* 16. 스크롤 등장 애니메이션 */
+.reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.6s, transform 0.6s;
+}
+
+.reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .reveal {
+        transition: none;
+        transform: none;
+    }
+}
+/* 17. 연락처 유효성 검사 디자인 */
+.error-message {
+    color: #dc2626;
+    font-size: 14px;
+    display: block;
+    margin-bottom: 8px;
+}
+
+#contact-form .invalid {
+    border: 2px solid #dc2626;
+}
+
+#form-status {
+    color: #15803d;
+    font-weight: bold;
+    text-align: center;
+    margin-top: 16px;
+}
+
+[data-theme="dark"] .error-message {
+    color: #fca5a5;
+}
+
+[data-theme="dark"] #form-status {
+    color: #86efac;
+}
+
+/* 18. 최종 디자인 및 가독성 개선 */
+.project-card a {
+    color: var(--heading-color);
+}
+
+[data-theme="dark"] .project-card a {
+    color: #93c5fd;
+}
+
+main section {
+    scroll-margin-top: 120px;
+}
