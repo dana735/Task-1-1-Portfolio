@@ -931,6 +931,212 @@ flowchart TD
 | 상태 관리 | 현재 상태에 따라 화면 변경 |
 | Rendering | 데이터를 화면에 표시하는 과정 |
 
+### 웹 개발 핵심 개념 및 구현 원리
+
+#### 1. 시맨틱 태그(Semantic Tag)의 활용
+
+시맨틱 태그란 콘텐츠의 역할과 의미를 나타내는 HTML 태그입니다.
+
+일반적인 div 태그는 영역을 구분하지만, 시맨틱 태그는 해당 영역이 어떤 역할을 하는지 명확하게 전달합니다.
+
+```mermaid
+flowchart TD
+    A[웹페이지 구조] --> B[일반 div 구조]
+    A --> C[시맨틱 구조]
+    B --> D[div / div / div]
+    C --> E[header / main / footer]
+    D --> F[영역의 의미를 별도로 파악]
+    E --> G[태그 자체로 역할 파악]
+    style B fill:#FFF0DB,color:#333
+    style C fill:#DCEEFF,color:#333
+    style F fill:#FFF0DB,color:#333
+    style G fill:#DDF5E5,color:#333
+```
+
+| 태그 | 의미 | 과제 적용 |
+|---|---|---|
+| header | 상단 영역 | 웹페이지 상단 구성 |
+| nav | 탐색 메뉴 | 내부 링크 및 메뉴 |
+| main | 주요 콘텐츠 | 자기소개 및 프로젝트 |
+| section | 주제별 영역 | About, Skills, Projects 등 |
+| footer | 하단 영역 | 저작권 및 외부 링크 |
+
+시맨틱 태그를 사용하면 코드의 가독성이 향상되며, 브라우저와 보조 기술이 문서 구조를 이해하는 데 도움이 됩니다. 또한 검색 엔진의 콘텐츠 이해에도 도움이 됩니다.
+
+본 프로젝트에서는 단순히 화면을 구성하는 것뿐만 아니라 각 영역의 의미와 역할을 고려하여 HTML 구조를 설계하였습니다.
+
+
+#### 2. Flexbox와 Grid의 배치 원리
+
+Flexbox는 가로 또는 세로 한 방향을 중심으로 배치하는 1차원 방식이며, Grid는 행과 열을 함께 관리하는 2차원 배치 방식입니다.
+
+```mermaid
+flowchart LR
+    subgraph F["Flexbox - 1차원"]
+        direction LR
+        A[메뉴 1] --- B[메뉴 2] --- C[메뉴 3]
+    end
+    subgraph G["Grid - 2차원"]
+        direction TB
+        D[카드 1] --- E[카드 2]
+        F1[카드 3] --- G1[카드 4]
+        D ~~~ F1
+        E ~~~ G1
+    end
+    style F fill:#E3F2FD,color:#333
+    style G fill:#E8F5E9,color:#333
+```
+
+| 구분 | Flexbox | Grid |
+|---|---|---|
+| 배치 기준 | 1차원 | 2차원 |
+| 관리 방향 | 가로 또는 세로 | 행과 열 |
+| 과제 적용 | 메뉴, Skills, 문의 폼 | Projects 카드 |
+
+본 프로젝트에서는 메뉴와 같이 한 방향으로 정렬하는 영역에는 Flexbox를 사용하고, 여러 프로젝트 카드를 행과 열로 배치하는 영역에는 Grid를 사용하였습니다.
+
+
+#### 3. DOM과 이벤트 처리 원리
+
+DOM(Document Object Model)은 브라우저가 HTML 문서를 객체의 트리 구조로 표현한 것입니다.
+
+JavaScript는 DOM을 통해 HTML 요소를 선택하고 내용을 변경하거나 사용자의 행동에 반응할 수 있습니다.
+
+```mermaid
+flowchart TD
+    A[HTML 문서] --> B[브라우저가 DOM 구성]
+    B --> C[JavaScript가 요소 선택]
+    C --> D[사용자 이벤트 감지]
+    D --> E[DOM 변경]
+    E --> F[화면 업데이트]
+    style A fill:#FFE5CC,color:#333
+    style B fill:#DCEEFF,color:#333
+    style C fill:#FFF3BF,color:#333
+    style D fill:#EADCF8,color:#333
+    style E fill:#DCEEFF,color:#333
+    style F fill:#DDF5E5,color:#333
+```
+
+| 주요 기능 | 역할 |
+|---|---|
+| querySelector | HTML 요소 선택 |
+| addEventListener | 사용자 이벤트 감지 및 처리 |
+| classList | 클래스 추가, 제거 및 전환 |
+| textContent | 요소의 텍스트 변경 |
+| innerHTML | 요소 내부의 HTML 변경 |
+
+본 프로젝트에서는 햄버거 메뉴, 다크 모드, 문의 폼 등의 기능을 구현하기 위해 DOM 조작과 이벤트 처리를 활용하였습니다.
+
+
+#### 4. GitHub API와 비동기 처리 원리
+
+API(Application Programming Interface)는 서로 다른 프로그램이 데이터를 요청하고 응답받을 수 있도록 정해 놓은 인터페이스입니다.
+
+본 프로젝트에서는 GitHub API를 활용하여 공개 저장소 정보를 가져오고 프로젝트 카드를 동적으로 생성하였습니다.
+
+```mermaid
+flowchart TD
+    A[포트폴리오 웹페이지] -->|fetch 요청| B[GitHub API]
+    B --> C[GitHub 서버]
+    C -->|JSON 데이터 응답| B
+    B --> D[JavaScript 데이터 처리]
+    D --> E[프로젝트 카드 생성]
+    style A fill:#DCEEFF,color:#333
+    style B fill:#FFF3BF,color:#333
+    style C fill:#EADCF8,color:#333
+    style D fill:#FFE5CC,color:#333
+    style E fill:#DDF5E5,color:#333
+```
+
+| 용어 | 역할 |
+|---|---|
+| API | 프로그램 간 통신 인터페이스 |
+| fetch | 서버에 데이터 요청 |
+| async | 비동기 함수 선언 |
+| await | 비동기 작업의 결과 대기 |
+| JSON | 데이터 교환 형식 |
+| map | 데이터를 새로운 배열로 변환 |
+| try/catch | 예외 발생 시 오류 처리 |
+
+비동기 처리를 사용하면 서버의 응답을 기다리는 동안에도 사용자가 웹페이지의 다른 기능을 이용할 수 있습니다.
+
+API 요청 과정에서 로딩, 성공, 빈 데이터, 오류 상태를 구분하여 사용자에게 현재 상황을 안내하도록 구현하였습니다.
+
+#### 5. 상태 변경과 화면 업데이트 및 localStorage
+
+상태(State)는 프로그램이 현재 어떤 상황에 있는지를 나타내는 값이며, 렌더링(Rendering)은 그 상태를 화면에 반영하는 과정입니다.
+
+다크 모드에서는 사용자가 버튼을 클릭하면 테마 상태가 변경되고, CSS를 통해 화면의 색상이 변경됩니다.
+
+```mermaid
+flowchart TD
+    A[다크 모드 버튼 클릭] --> B[테마 상태 변경]
+    B --> C[data-theme 속성 변경]
+    C --> D[CSS 변수 적용]
+    D --> E[화면 색상 변경]
+    B --> F[localStorage에 저장]
+    F --> G[새로고침 시 설정 불러오기]
+    G --> C
+    style A fill:#FFE5CC,color:#333
+    style B fill:#FFF3BF,color:#333
+    style C fill:#DCEEFF,color:#333
+    style D fill:#EADCF8,color:#333
+    style E fill:#DDF5E5,color:#333
+    style F fill:#FADCE5,color:#333
+    style G fill:#FADCE5,color:#333
+```
+
+| 개념 | 의미 |
+|---|---|
+| Event | 사용자의 행동 |
+| State | 현재 상태 |
+| Rendering | 상태를 화면에 반영 |
+| localStorage | 브라우저에 데이터를 지속적으로 저장 |
+| setItem | 데이터 저장 |
+| getItem | 저장된 데이터 불러오기 |
+
+본 프로젝트에서는 localStorage를 활용하여 사용자가 선택한 테마 설정이 새로고침 이후에도 유지되도록 구현하였습니다.
+
+상태가 변경되는 것과 실제 화면이 변경되는 것은 서로 구분되는 과정이며, JavaScript와 CSS의 연결을 통해 화면에 반영됩니다.
+
+
+#### 6. 로컬 실행과 GitHub Pages 배포 원리
+
+로컬 실행은 자신의 컴퓨터에서 웹페이지를 개발하고 테스트하는 과정이며, 배포(Deployment)는 완성된 웹페이지를 다른 사용자도 인터넷을 통해 이용할 수 있도록 제공하는 과정입니다.
+
+```mermaid
+flowchart TD
+    A[VS Code에서 코드 작성] --> B[Live Server로 실행 및 테스트]
+    B --> C[Git add]
+    C --> D[Git commit]
+    D --> E[Git push]
+    E --> F[GitHub 원격 저장소]
+    F --> G[GitHub Pages 배포]
+    G --> H[사용자가 웹페이지 접속]
+    style A fill:#DCEEFF,color:#333
+    style B fill:#FFF3BF,color:#333
+    style F fill:#EADCF8,color:#333
+    style G fill:#DDF5E5,color:#333
+    style H fill:#DDF5E5,color:#333
+```
+
+| 구분 | 역할 |
+|---|---|
+| VS Code | 코드 작성 및 수정 |
+| Live Server | 로컬 웹페이지 실행 및 테스트 |
+| Git add | 커밋할 변경 사항 선택 |
+| Git commit | 변경 이력 기록 |
+| Git push | 원격 저장소로 변경 이력 전송 |
+| GitHub | 원격 저장소 및 버전 관리 |
+| GitHub Pages | 정적 웹페이지 호스팅 및 배포 |
+
+본 프로젝트에서는 로컬 환경에서 기능을 구현하고 테스트한 후 GitHub Pages를 통해 웹페이지를 배포하였습니다.
+
+개발, 테스트, 버전 관리, 배포로 이어지는 웹 개발의 전체 흐름을 경험하였습니다.
+
+
+
+
 ### 이벤트, 상태, 렌더링의 관계
 
 JavaScript는 사용자의 행동을 감지하고, 상태를 변경한 뒤 그 결과를 화면에 반영합니다.
