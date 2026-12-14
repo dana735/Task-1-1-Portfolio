@@ -1,6 +1,11 @@
 // 1. JavaScript 연결 테스트
 console.log("JavaScript 연결 성공!");
-
+// 웹페이지 중앙 상태 관리
+const STATE = {
+    theme: "light",
+    api: "idle",
+    form: "idle"
+};
 // 2. 햄버거 메뉴 열기 및 닫기
 const menuToggle = document.querySelector("#menu-toggle");
 const navMenu = document.querySelector("#nav-menu");
@@ -57,7 +62,9 @@ const themeToggle = document.querySelector("#theme-toggle");
 const savedTheme = localStorage.getItem("theme");
 
 const applyTheme = (theme) => {
+        STATE.theme = theme;
     document.documentElement.setAttribute("data-theme", theme);
+    document.documentElement.classList.toggle("dark", theme === "dark");
     themeToggle.textContent = theme === "dark" ? "☀️" : "🌙";
     localStorage.setItem("theme", theme);
 };
@@ -65,10 +72,10 @@ const applyTheme = (theme) => {
 applyTheme(savedTheme || "light");
 
 themeToggle.addEventListener("click", () => {
-    const currentTheme = document.documentElement.getAttribute("data-theme");
-    const nextTheme = currentTheme === "dark" ? "light" : "dark";
+    const currentTheme = STATE.theme;
 
-    applyTheme(nextTheme);
+    const nextTheme = currentTheme === "dark" ? "light" : "dark";
+applyTheme(nextTheme);
 });
 
 // 7. 스크롤 등장 애니메이션
@@ -125,6 +132,7 @@ const validateField = (field) => {
 // 입력할 때 실시간 검사
 fields.forEach((field) => {
     field.addEventListener("input", () => {
+        STATE.form = "editing";
         validateField(field);
         formStatus.textContent = "";
     });
@@ -134,10 +142,12 @@ fields.forEach((field) => {
 contactForm.addEventListener("submit", (event) => {
     event.preventDefault();
 
-    const results = fields.map(validateField);
+    const results = fields.map(validateField)
     const isValid = results.every((result) => result);
 
-    if (isValid) {
+    STATE.form = isValid ? "success" : "error";
+
+    if (STATE.form === "success") {
         formStatus.textContent = "입력 확인 완료! (전송 시뮬레이션)";
         contactForm.reset();
     } else {
@@ -149,6 +159,7 @@ contactForm.addEventListener("submit", (event) => {
 const projectList = document.querySelector("#project-list");
 
 const loadProjects = async () => {
+    STATE.api = "loading";
     projectList.textContent = "프로젝트를 불러오는 중입니다...";
 
     try {
@@ -166,14 +177,19 @@ const loadProjects = async () => {
 
         const repos = await response.json();
 
-        // 프로젝트가 없는 경우
-        if (repos.length === 0) {
-            projectList.textContent = "표시할 프로젝트가 없습니다.";
-            return;
-        }
+        // 공개 저장소 선별
+const filteredRepos = repos.filter((repo) => repo.private === false);
 
-        // 프로젝트 카드 자동 생성
-        const cards = repos.map((repo) => {
+// 프로젝트가 없는 경우
+if (filteredRepos.length === 0) {
+    STATE.api = "empty";
+    projectList.textContent = "표시할 프로젝트가 없습니다.";
+    return;
+}
+
+// 프로젝트 카드 자동 생성
+const cards = filteredRepos.map((repo) => {
+
             const { name, description, language, html_url } = repo;
 
             const card = document.createElement("article");
@@ -199,7 +215,11 @@ const loadProjects = async () => {
         });
 
         projectList.replaceChildren(...cards);
+        STATE.api = "success";
+
     } catch (error) {
+        STATE.api = "error";
+
         console.error("프로젝트 불러오기 실패:", error);
         projectList.innerHTML = `
     <p>프로젝트를 불러올 수 없습니다.</p>

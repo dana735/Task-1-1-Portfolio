@@ -287,7 +287,8 @@ footer a:hover {
 }
 
 /* 다크 모드 색상 변수 */
-[data-theme="dark"] {
+[data-theme="dark"],
+html.dark {
     --background-color: #111827;
     --text-color: #f1f5f9;
     --card-color: #1e293b;
