@@ -518,4 +518,68 @@ loadRepos();
 ### 한 줄 정리
 
 fetch로 요청하고 → await로 기다리고 → try는 성공, catch는 실패를 화면에 보여 준다.
+## try / catch와 파이썬 try / except 비교
+
+파이썬의 `try / except`와 JavaScript의 `try / catch`는 같은 역할이에요. 이름만 달라요.
+둘 다 "일단 해 보고, 실패하면 이렇게 해라"라는 뜻이에요.
+
+### 나란히 보기
+
+파이썬
+
+```python
+try:
+    result = 10 / 0
+except Exception:
+    print("실패했어요")
+finally:
+    print("항상 실행돼요")
+```
+
+JavaScript
+
+```js
+try {
+  const response = await fetch("https://api.github.com/users/dana735/repos");
+} catch (error) {
+  console.log("실패했어요");
+} finally {
+  console.log("항상 실행돼요");
+}
+```
+
+### 역할 비교
+
+| 역할 | 파이썬 | JavaScript |
+|---|---|---|
+| 일단 해 보기 | `try` | `try` |
+| 실패하면 | `except` | `catch` |
+| 성공했을 때만 | `else` | (없음, try 안에 씀) |
+| 성공이든 실패든 항상 | `finally` | `finally` |
+
+### finally 활용 예시
+
+성공하든 실패하든 마지막에 꼭 한 번 실행돼요.
+데이터 불러오기에서는 "불러오는 중" 글자를 숨길 때 써요.
+
+```js
+try {
+  // 데이터 불러오기
+} catch (error) {
+  // 실패 안내
+} finally {
+  loadingText.style.display = "none";
+}
+```
+
+### 모양 차이
+
+- 파이썬: 콜론(`:`)과 들여쓰기로 구역을 나눠요.
+- JavaScript: 중괄호(`{ }`)로 구역을 나눠요.
+
+### 한 줄 정리
+
+파이썬 `except` = JavaScript `catch`, `finally`는 둘 다 항상 실행된다.
+
+
 
