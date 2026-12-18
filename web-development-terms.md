@@ -320,6 +320,49 @@ Grid: 2차원 레이아웃
 
 Responsive Layout: 화면 크기에 따라 변하는 레이아웃
 
+header>: 맨 위 머리 부분
+
+사이트 이름이나 로고
+<nav> 메뉴 (소개, 기술, 프로젝트, 연락처로 가는 링크)
+다크 모드 버튼
+
+<main>: 페이지의 핵심 내용 (한 페이지에 딱 1개)
+그 안을 <section>으로 주제별로 나눠요.
+
+<section id="hero">: 첫 화면 인사 ("안녕하세요!", "나를 더 알아보기" 버튼)
+<section id="about">: 자기소개 (<h2> 제목, 프로필 이미지, 소개글)
+<section id="skills">: 학습 중인 기술 (HTML, CSS, JavaScript 등)
+<section id="projects">: 나의 프로젝트 (GitHub API로 불러온 목록)
+<section id="contact">: 연락처 입력 폼
+
+<footer>: 맨 아래 꼬리 부분
+
+저작권 표시 (예: © 2026 dana735)
+GitHub 링크 같은 연락 정보
+
+같이 알아 두면 좋은 태그
+
+<nav>: 메뉴 링크 묶음이에요. 보통 header 안에 넣어요.
+<article>: 혼자 떼어 놔도 말이 되는 글 한 덩어리예요. 블로그 글이나 프로젝트 카드 하나가 여기에 해당해요.
+<aside>: 본문과 살짝 떨어진 곁가지 내용이에요. 사이드바 같은 거예요.
+
+뼈대 한눈에 보기
+
+html
+<body>
+  <header>
+    <nav>메뉴</nav>
+  </header>
+  <main>
+    <section id="hero">...</section>
+    <section id="about">...</section>
+    <section id="skills">...</section>
+    <section id="projects">...</section>
+    <section id="contact">...</section>
+  </main>
+  <footer>...</footer>
+</body>
+
 
 
 
