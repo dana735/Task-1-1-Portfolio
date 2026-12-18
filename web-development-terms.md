@@ -790,4 +790,148 @@ loadRepos();
 상태를 한곳에 모으고, 바뀔 때마다 `render()`를 부르면 순수 JavaScript로도 리액트처럼 만들 수 있다.
 
 
+## 인터랙션 구현: 햄버거 메뉴 토글, 스크롤 탑 버튼
+
+인터랙션 구현은 사용자가 뭔가를 하면 화면이 반응하게 만드는 것이에요.
+순서는 늘 같아요: 이벤트 → 상태 변경 → 화면(DOM) 업데이트
+
+## 햄버거 메뉴 토글
+
+### 햄버거 메뉴란?
+
+모바일처럼 화면이 좁을 때 메뉴를 숨겨 두고, ☰ 버튼(줄 세 개, 햄버거 모양)을 누르면 열리고 다시 누르면 닫히는 메뉴예요.
+토글(toggle)은 켜고 끄기를 번갈아 하는 것이에요.
+
+### HTML
+
+```html
+<header>
+  <button id="menu-btn" aria-label="메뉴 열기" aria-expanded="false">☰</button>
+  <nav id="menu">
+    <a href="#about">소개</a>
+    <a href="#skills">기술</a>
+    <a href="#projects">프로젝트</a>
+    <a href="#contact">연락처</a>
+  </nav>
+</header>
+```
+
+- `aria-label`: 화면을 읽어 주는 프로그램에 버튼의 뜻을 알려 줘요.
+- `aria-expanded`: 메뉴가 열렸는지(true) 닫혔는지(false) 알려 줘요.
+
+### CSS
+
+```css
+#menu-btn {
+  display: none;  /* 넓은 화면에서는 버튼 숨김 */
+}
+
+@media (max-width: 768px) {
+  #menu-btn {
+    display: block;  /* 좁은 화면에서만 버튼 보이기 */
+  }
+
+  #menu {
+    display: none;  /* 메뉴는 처음엔 숨김 */
+    flex-direction: column;
+  }
+
+  #menu.open {
+    display: flex;  /* open 클래스가 붙으면 보이기 */
+  }
+}
+```
+
+### JavaScript
+
+```js
+const menuBtn = document.querySelector("#menu-btn");
+const menu = document.querySelector("#menu");
+
+menuBtn.addEventListener("click", () => {
+  const isOpen = menu.classList.toggle("open");  // 붙이거나 떼기
+  menuBtn.setAttribute("aria-expanded", isOpen);
+  menuBtn.textContent = isOpen ? "✕" : "☰";     // 아이콘 바꾸기
+});
+```
+
+- `classList.toggle("open")`: open이 없으면 붙이고, 있으면 떼요. 붙었으면 true를 돌려줘요.
+- `isOpen ? "✕" : "☰"`: 열렸으면 ✕, 닫혔으면 ☰ (삼항 연산자: 조건 ? 참일 때 : 거짓일 때)
+
+### 메뉴 링크를 누르면 메뉴 닫기
+
+```js
+menu.querySelectorAll("a").forEach((link) => {
+  link.addEventListener("click", () => {
+    menu.classList.remove("open");
+    menuBtn.setAttribute("aria-expanded", false);
+    menuBtn.textContent = "☰";
+  });
+});
+```
+
+## 스크롤 탑 버튼 (맨 위로 버튼)
+
+### 스크롤 탑 버튼이란?
+
+아래로 많이 내려가면 ↑ 버튼이 나타나고, 누르면 맨 위로 부드럽게 올라가는 버튼이에요.
+
+### HTML
+
+```html
+<button id="scroll-top" type="button" aria-label="맨 위로 이동">↑</button>
+```
+
+### CSS
+
+```css
+#scroll-top {
+  position: fixed;   /* 화면에 고정 */
+  right: 20px;
+  bottom: 20px;
+  opacity: 0;        /* 처음엔 투명 */
+  pointer-events: none;  /* 안 보일 땐 클릭 안 되게 */
+  transition: opacity 0.3s;  /* 부드럽게 나타나기 */
+}
+
+#scroll-top.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+```
+
+### JavaScript
+
+```js
+const topBtn = document.querySelector("#scroll-top");
+
+// 스크롤할 때마다: 300px보다 내려가면 버튼 보이기
+window.addEventListener("scroll", () => {
+  topBtn.classList.toggle("show", window.scrollY > 300);
+});
+
+// 누르면 맨 위로 부드럽게 이동
+topBtn.addEventListener("click", () => {
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
+```
+
+- `window.scrollY`: 지금 얼마나 내려왔는지 (px)
+- `classList.toggle("show", 조건)`: 조건이 true면 붙이고, false면 떼요.
+- `behavior: "smooth"`: 순간이동하지 않고 부드럽게 올라가요.
+
+## 두 기능의 공통 패턴
+
+| 단계 | 햄버거 메뉴 | 스크롤 탑 버튼 |
+|---|---|---|
+| 이벤트 | 버튼 `click` | 창 `scroll`, 버튼 `click` |
+| 상태 | 메뉴 열림/닫힘 | 300px보다 내려왔는지 |
+| 화면 업데이트 | `open` 클래스 붙이고 떼기 | `show` 클래스 붙이고 떼기 |
+
+### 한 줄 정리
+
+JavaScript는 클래스만 붙였다 뗐다 하고, 보이고 숨기는 모양은 CSS가 맡는다.
+
+
+
 
