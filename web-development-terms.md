@@ -432,3 +432,90 @@ const names = repos
 - 구조분해: 필요한 값만 쏙 꺼내기
 - map: 전부 바꾸기 (개수는 그대로)
 - filter: 조건으로 고르기 (개수가 줄 수 있음)
+
+- ## fetch와 async/await (비동기 데이터)
+
+### 비동기란?
+
+인터넷에서 데이터를 가져오는 데는 시간이 걸려요.
+그동안 화면이 멈추지 않고 다른 일을 계속하는 것이 비동기예요.
+음식점에서 주문하고 기다리는 동안 다른 일을 하다가, 음식이 나오면 받는 것과 비슷해요.
+
+### fetch: 데이터 가져오기
+
+인터넷 주소로 "데이터 주세요" 하고 요청하는 함수예요.
+
+```js
+fetch("https://api.github.com/users/dana735/repos");
+```
+
+### async / await: 기다렸다가 받기
+
+- `async`: "이 함수 안에는 기다리는 일이 있어요"라는 표시
+- `await`: "결과가 올 때까지 여기서 기다려"라는 뜻
+
+```js
+async function loadRepos() {
+  const response = await fetch("https://api.github.com/users/dana735/repos");
+  const repos = await response.json();  // 받은 데이터를 JavaScript 객체로 바꾸기
+  console.log(repos);
+}
+```
+
+### 로딩 · 성공 · 실패 상태를 화면에 보여 주기
+
+데이터를 가져올 때는 세 가지 상태가 있어요.
+
+| 상태 | 언제 | 화면에 보여 줄 것 |
+|---|---|---|
+| 로딩 | 기다리는 중 | "불러오는 중..." |
+| 성공 | 데이터가 잘 옴 | 프로젝트 목록 |
+| 실패 | 인터넷 끊김, 주소 오류 등 | "불러오지 못했어요" |
+
+`try / catch`로 성공과 실패를 나눠요.
+
+- `try`: 일단 시도해 보는 부분
+- `catch`: 실패하면 여기로 와요
+
+```js
+const list = document.querySelector("#project-list");
+
+async function loadRepos() {
+  // 1. 로딩
+  list.textContent = "불러오는 중...";
+
+  try {
+    const response = await fetch("https://api.github.com/users/dana735/repos");
+
+    if (!response.ok) {
+      throw new Error("응답 오류");  // 주소가 틀리면 실패로 보내기
+    }
+
+    const repos = await response.json();
+
+    // 2. 성공
+    list.innerHTML = repos
+      .map(({ name, html_url }) => `<li><a href="${html_url}">${name}</a></li>`)
+      .join("");
+  } catch (error) {
+    // 3. 실패
+    list.textContent = "프로젝트를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.";
+  }
+}
+
+loadRepos();
+```
+
+- `response.ok`: 응답이 정상이면 true
+- `throw`: 문제가 생겼다고 알리고 catch로 보내기
+- `.join("")`: map으로 만든 배열을 하나의 글로 이어 붙이기
+
+### 왜 상태를 보여 줘야 할까?
+
+아무 표시가 없으면 사용자는 고장 난 건지, 기다려야 하는지 알 수 없어요.
+"불러오는 중"과 "실패" 안내가 있어야 사용자가 안심하고 기다리거나 다시 시도할 수 있어요.
+
+### 한 줄 정리
+
+fetch로 요청하고 → await로 기다리고 → try는 성공, catch는 실패를 화면에 보여 준다.
+
