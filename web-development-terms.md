@@ -581,5 +581,213 @@ try {
 
 파이썬 `except` = JavaScript `catch`, `finally`는 둘 다 항상 실행된다.
 
+## 이벤트 → 상태 변경 → DOM 업데이트
+
+하나의 기능은 보통 이 세 단계가 이어져서 만들어져요.
+
+1. 이벤트: 사용자가 뭔가를 해요 (클릭, 입력 등)
+2. 상태 변경: 프로그램이 기억하는 값(상태, state)이 바뀌어요
+3. DOM 업데이트: 바뀐 값에 맞게 화면을 다시 그려요
+
+전등 스위치에 비유하면
+
+- 스위치를 누른다 → 이벤트
+- 전등이 "켜짐"으로 바뀐다 → 상태 변경
+- 방이 밝아진다 → 화면 업데이트
+
+### 상태(state)란?
+
+화면이 어떤 모습이어야 하는지 결정하는 "기억하고 있는 값"이에요.
+
+- 좋아요 개수: `0`, `1`, `2` ...
+- 다크 모드인지: `true` / `false`
+- 데이터 불러오는 중인지: `"loading"` / `"success"` / `"error"`
+
+### 순수 JavaScript로 만든 좋아요 버튼
+
+```html
+<button id="like-btn">좋아요 ❤️ <span id="like-count">0</span></button>
+```
+
+```js
+// 상태
+let count = 0;
+
+const likeBtn = document.querySelector("#like-btn");
+const likeCount = document.querySelector("#like-count");
+
+// 1. 이벤트
+likeBtn.addEventListener("click", () => {
+  // 2. 상태 변경
+  count = count + 1;
+
+  // 3. DOM 업데이트 (화면 바꾸기는 내가 직접!)
+  likeCount.textContent = count;
+});
+```
+
+순수 JavaScript에서는 상태를 바꾼 뒤 화면 바꾸기(3단계)도 내가 직접 해야 해요.
+기능이 많아지면 "어디를 바꿔야 하지?" 하고 놓치기 쉬워요.
+
+## 리액트(React)의 상태와 렌더링 흐름 기초
+
+리액트는 3단계(화면 바꾸기)를 대신 해 주는 도구예요.
+나는 상태만 바꾸면, 리액트가 알아서 화면을 다시 그려 줘요.
+
+### 렌더링이란?
+
+상태에 맞게 화면을 그리는 것이에요.
+상태가 바뀌면 리액트가 다시 렌더링해서 화면을 새로 그려요.
+
+### useState: 리액트에서 상태 만들기
+
+```js
+const [count, setCount] = useState(0);
+```
+
+- `count`: 지금 상태 값 (처음엔 0)
+- `setCount`: 상태를 바꾸는 함수
+- `useState(0)`: 처음 값을 0으로 시작
+
+이 줄은 앞에서 배운 구조분해 할당이에요!
+
+### 리액트로 만든 좋아요 버튼
+
+```jsx
+import { useState } from "react";
+
+function LikeButton() {
+  const [count, setCount] = useState(0);
+
+  return (
+    <button onClick={() => setCount(count + 1)}>
+      좋아요 ❤️ {count}
+    </button>
+  );
+}
+```
+
+흐름
+
+1. 이벤트: 버튼 클릭 (`onClick`)
+2. 상태 변경: `setCount(count + 1)`
+3. 렌더링: 리액트가 알아서 `{count}` 부분을 새 숫자로 다시 그림
+
+### 꼭 기억할 규칙
+
+- 상태는 반드시 `setCount` 같은 set 함수로 바꿔야 해요.
+- `count = count + 1`처럼 직접 바꾸면 리액트가 눈치채지 못해서 화면이 안 바뀌어요.
+
+### 순수 JavaScript와 리액트 비교
+
+| 단계 | 순수 JavaScript | 리액트 |
+|---|---|---|
+| 이벤트 | `addEventListener("click", ...)` | `onClick={...}` |
+| 상태 변경 | `count = count + 1` | `setCount(count + 1)` |
+| 화면 업데이트 | `textContent = count` 내가 직접 | 리액트가 자동으로 다시 렌더링 |
+
+### 한 줄 정리
+
+이벤트가 상태를 바꾸고, 상태가 화면을 결정한다. 리액트에서는 상태만 바꾸면 화면은 리액트가 그려 준다.
+
+## 순수 JavaScript로 리액트처럼 만들기 (state + render)
+
+과제에서는 순수 HTML, CSS, JavaScript만 써요.
+리액트의 생각 방식(상태가 바뀌면 화면을 다시 그린다)은 순수 JavaScript로도 똑같이 만들 수 있어요.
+
+### 방법
+
+1. 상태를 객체 하나에 모아 둬요 (`state`)
+2. 상태를 보고 화면을 그리는 함수를 하나 만들어요 (`render`)
+3. 이벤트가 생기면 상태를 바꾸고 → `render()`를 불러요
+
+### 예시: 좋아요 버튼
+
+```html
+<button id="like-btn">좋아요 ❤️ <span id="like-count">0</span></button>
+```
+
+```js
+// 1. 상태를 한곳에 모으기
+const state = {
+  count: 0,
+};
+
+const likeBtn = document.querySelector("#like-btn");
+const likeCount = document.querySelector("#like-count");
+
+// 2. 상태를 보고 화면을 그리는 함수
+function render() {
+  likeCount.textContent = state.count;
+}
+
+// 3. 이벤트 → 상태 변경 → render()
+likeBtn.addEventListener("click", () => {
+  state.count = state.count + 1;
+  render();
+});
+
+render();  // 처음 화면 그리기
+```
+
+### 예시: 데이터 불러오기 상태 (로딩 · 성공 · 실패)
+
+```js
+const state = {
+  status: "loading",  // "loading" | "success" | "error"
+  repos: [],
+};
+
+const list = document.querySelector("#project-list");
+
+function render() {
+  if (state.status === "loading") {
+    list.textContent = "불러오는 중...";
+  } else if (state.status === "error") {
+    list.textContent = "프로젝트를 불러오지 못했어요.";
+  } else {
+    list.innerHTML = state.repos
+      .map(({ name, html_url }) => `<li><a href="${html_url}">${name}</a></li>`)
+      .join("");
+  }
+}
+
+async function loadRepos() {
+  state.status = "loading";
+  render();
+
+  try {
+    const response = await fetch("https://api.github.com/users/dana735/repos");
+    if (!response.ok) throw new Error("응답 오류");
+    state.repos = await response.json();
+    state.status = "success";
+  } catch (error) {
+    state.status = "error";
+  }
+
+  render();
+}
+
+loadRepos();
+```
+
+### 이렇게 하면 좋은 점
+
+- 화면을 바꾸는 코드가 `render()` 한곳에만 있어서 헷갈리지 않아요.
+- 상태만 보면 지금 화면이 어떤 모습인지 알 수 있어요.
+- 나중에 리액트를 배우면 `render()`를 리액트가 대신 해 주는 것뿐이라 금방 이해돼요.
+
+### 리액트와 비교
+
+| 단계 | 순수 JavaScript (state + render) | 리액트 |
+|---|---|---|
+| 상태 | `state` 객체 | `useState` |
+| 상태 변경 | `state.count = ...` | `setCount(...)` |
+| 화면 다시 그리기 | `render()` 직접 호출 | 리액트가 자동으로 |
+
+### 한 줄 정리
+
+상태를 한곳에 모으고, 바뀔 때마다 `render()`를 부르면 순수 JavaScript로도 리액트처럼 만들 수 있다.
+
 
 
