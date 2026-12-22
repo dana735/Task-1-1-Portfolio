@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>나의 공부 노트</title>
+<meta name="claude:search" content="웹 개발 공부 노트를 주제별로 골라 보는 페이지. 위쪽 메뉴에서 문서(용어 정리, README)를 고르고, 목차에서 제목을 누르면 그 부분만 나온다. 단어로 검색할 수 있는 파란색 학습 노트, 목차 뷰어.">
+<style>
+:root { --main:#2563eb; --bg:#f0f4f8; --card:#ffffff; --text:#1f2937; --soft:#dbeafe; --title:#1d4ed8; --line:#cbd5e1; --sub:#526075; }
+:root.dark { --bg:#111827; --card:#1e293b; --text:#f1f5f9; --soft:#1e3a8a; --title:#93c5fd; --line:#475569; --sub:#a9b8cc; }
+* { box-sizing:border-box; min-width:0; }
+body { margin:0; background:var(--bg); color:var(--text); font:16px/1.7 Arial, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; word-break:keep-all; overflow-wrap:anywhere; }
+button, input { font:inherit; color:inherit; }
+:focus-visible { outline:3px solid #f59e0b; outline-offset:2px; }
+
+/* 맨 위 메뉴 */
+header { background:var(--main); color:#fff; padding:18px max(16px, calc((100% - 1160px) / 2)) 0; }
+header h1 { margin:0 0 12px; font-size:26px; line-height:1.2; }
+#tabs { display:flex; gap:6px; flex-wrap:wrap; }
+#tabs button { border:0; min-height:46px; padding:8px 18px; border-radius:10px 10px 0 0; background:rgba(255,255,255,.18); color:#fff; font-weight:bold; cursor:pointer; }
+#tabs button[aria-current=true] { background:var(--bg); color:var(--title); }
+
+/* 목차(왼쪽)와 내용(오른쪽) */
+main { display:grid; grid-template-columns:320px minmax(0,1fr); gap:28px; max-width:1192px; margin:auto; padding:20px 16px 60px; align-items:start; }
+#toc { position:sticky; top:16px; max-height:calc(100vh - 32px); overflow:auto; padding:3px; }
+#search { width:100%; min-height:46px; padding:8px 14px; border:1px solid var(--line); border-radius:10px; background:var(--card); font-size:16px; }
+#count { margin:10px 4px 6px; font-size:14px; color:var(--sub); }
+#list { list-style:none; margin:0; padding:0; }
+#list button { width:100%; min-height:46px; text-align:left; border:0; border-bottom:1px solid var(--line); background:none; padding:10px 12px; cursor:pointer; line-height:1.4; }
+#list button:hover { background:var(--soft); }
+#list button[aria-current=true] { background:var(--main); color:#fff; border-radius:8px; font-weight:bold; }
+
+#page { background:var(--card); border-radius:14px; padding:24px clamp(16px,4vw,40px) 32px; }
+#back { display:none; border:0; background:var(--soft); color:var(--title); font-weight:bold; min-height:44px; padding:6px 16px; border-radius:10px; cursor:pointer; margin-bottom:14px; }
+#page h2 { margin:0 0 14px; font-size:28px; line-height:1.3; color:var(--title); }
+#page h3 { margin:34px 0 8px; font-size:20px; line-height:1.4; color:var(--title); }
+#page h4 { margin:26px 0 6px; font-size:17px; }
+#jump { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:20px; }
+#jump button { border:1px solid var(--line); background:none; border-radius:22px; min-height:44px; padding:6px 14px; font-size:15px; text-align:left; cursor:pointer; line-height:1.3; }
+#jump button:hover { background:var(--soft); }
+#text a { color:var(--title); }
+#text ul, #text ol { padding-left:24px; }
+#text code { background:var(--soft); padding:2px 5px; border-radius:5px; font:.92em Consolas, "D2Coding", monospace; }
+#text pre { background:#0f172a; color:#e2e8f0; padding:16px; border-radius:10px; overflow-x:auto; line-height:1.55; word-break:normal; overflow-wrap:normal; }
+#text pre code { background:none; padding:0; font-size:14px; }
+#text table { width:100%; border-collapse:collapse; margin:12px 0; font-size:15px; }
+#text th, #text td { border:1px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top; }
+#text th { background:var(--soft); }
+#text img { max-width:100%; height:auto; border-radius:8px; border:1px solid var(--line); }
+#text blockquote { margin:12px 0; padding:4px 16px; background:var(--bg); border-radius:8px; }
+.noimg { display:inline-block; padding:8px 14px; background:var(--bg); border-radius:8px; color:var(--sub); font-size:14px; }
+#move { display:flex; gap:10px; margin-top:36px; }
+#move button { flex:1; min-height:52px; border:1px solid var(--line); border-radius:10px; background:none; padding:8px 12px; cursor:pointer; line-height:1.35; font-size:15px; }
+#move button:hover { background:var(--soft); }
+
+/* 휴대폰: 목차 화면과 내용 화면을 번갈아 보여 주기 */
+@media (max-width: 768px) {
+  main { display:block; padding-top:16px; }
+  #toc { position:static; max-height:none; }
+  #page { display:none; }
+  body.reading #toc { display:none; }
+  body.reading #page { display:block; }
+  #back { display:inline-block; }
+  #page h2 { font-size:24px; }
+  #tabs button { padding:8px 14px; }
+  #text table { font-size:14px; }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>나의 공부 노트</h1>
+  <nav id="tabs" aria-label="문서 고르기"></nav>
+</header>
+<main>
+  <nav id="toc" aria-label="목차">
+    <input id="search" type="search" placeholder="단어로 찾기 (예: 비동기)" aria-label="단어로 찾기">
+    <p id="count" role="status"></p>
+    <ul id="list"></ul>
+  </nav>
+  <article id="page">
+    <button id="back" type="button">← 목차로</button>
+    <h2 id="title"></h2>
+    <div id="jump"></div>
+    <div id="text"></div>
+    <div id="move"></div>
+  </article>
+</main>
+<!--SNAP-->
+<script>
+{
+  // ★ 메뉴에 문서를 더 넣고 싶으면 아래에 한 줄만 추가하면 돼요.
+  //   id: 영어 이름, name: 메뉴에 보일 이름, file: 저장소에 있는 파일 이름
+  const DOCS = [
+    { id: "terms", name: "웹 개발 용어 정리", file: "web-development-terms.md" },
+    { id: "readme", name: "README", file: "README.md" },
+  ];
+  // 내 저장소의 파일을 읽어 오는 주소
+  const BASE = "https://raw.githubusercontent.com/dana735/Task-1-1-Portfolio/main/";
+
+  const $ = (id) => document.getElementById(id);
+  const state = { doc: DOCS[0], topics: [], index: null, word: "" };
+  const saved = {}; // 한 번 읽은 문서는 기억해 두기
+
+  // 포트폴리오에서 다크 모드를 켜 두었으면 여기도 어둡게
+  try { if (localStorage.getItem("theme") === "dark") document.documentElement.classList.add("dark"); } catch (e) {}
+
+  // ---------- 마크다운 글을 HTML로 바꾸기 ----------
+  const safe = (s) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+  const plain = (s) => s.replace(/`|\*\*/g, "").trim();
+  const link = (u) => (/^(https?:|#)/.test(u) ? u : BASE + u.replace(/^\.?\//, ""));
+
+  function inline(s) {
+    const codes = [];
+    s = s.replace(/(`+)(.+?)\1/g, (m, t, c) => `\u0001${codes.push(c.trim()) - 1}\u0001`);
+    s = safe(s)
+      .replace(/&#60;br\s*\/?&#62;/g, "<br>")
+      .replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (m, a, u) => `<img src="${link(u)}" alt="${a}" loading="lazy">`)
+      .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (m, t, u) => `<a href="${link(u)}" target="_blank" rel="noopener noreferrer">${t}</a>`)
+      .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+      .replace(/(^|[\s(])(https?:\/\/[^\s<)]+)/g, '$1<a href="$2" target="_blank" rel="noopener noreferrer">$2</a>');
+    return s.replace(/\u0001(\d+)\u0001/g, (m, i) => `<code>${safe(codes[i])}</code>`);
+  }
+
+  // 표 한 줄을 칸으로 나누기 (코드 안의 | 는 그대로 두기)
+  const cells = (l) => l.trim().replace(/^\||\|$/g, "").match(/(`[^`]*`|\\\||[^|])+/g).map((c) => inline(c.replace(/\\\|/g, "|").trim()));
+  const ITEM = /^(\s*)([-*+]|\d+\.)\s+(.*)$/;
+
+  function toHtml(lines) {
+    let out = "", i = 0;
+    while (i < lines.length) {
+      const l = lines[i];
+      let m;
+      if (!l.trim() || /^\s*(-{3,}|\*{3,})\s*$/.test(l)) { i++; continue; }
+      if ((m = l.match(/^\s*(`{3,})/))) {
+        const code = [];
+        for (i++; i < lines.length && !lines[i].trim().startsWith(m[1]); i++) code.push(lines[i]);
+        i++;
+        out += `<pre><code>${safe(code.join("\n"))}</code></pre>`;
+      } else if ((m = l.match(/^(#{1,6})\s+(.*)$/))) {
+        const n = Math.min(m[1].length, 4) < 4 ? 3 : 4;
+        out += `<h${n}>${inline(m[2])}</h${n}>`; i++;
+      } else if (/^\s*\|/.test(l) && /^\s*\|[\s:|-]+$/.test(lines[i + 1] || "")) {
+        out += `<table><thead><tr>${cells(l).map((c) => `<th>${c}</th>`).join("")}</tr></thead><tbody>`;
+        for (i += 2; i < lines.length && /^\s*\|/.test(lines[i]); i++) out += `<tr>${cells(lines[i]).map((c) => `<td>${c}</td>`).join("")}</tr>`;
+        out += "</tbody></table>";
+      } else if (/^>/.test(l)) {
+        const q = [];
+        for (; i < lines.length && /^>/.test(lines[i]); i++) q.push(lines[i].replace(/^>\s?/, ""));
+        out += `<blockquote>${toHtml(q)}</blockquote>`;
+      } else if ((m = l.match(ITEM))) {
+        const deep = m[1].length, tag = /\d/.test(m[2]) ? "ol" : "ul", start = parseInt(m[2]) || 1;
+        out += tag === "ol" ? `<ol start="${start}">` : "<ul>";
+        while (i < lines.length && (m = lines[i].match(ITEM)) && m[1].length === deep && /\d/.test(m[2]) === (tag === "ol")) {
+          const inner = [];
+          for (i++; i < lines.length; i++) {
+            const pad = lines[i].match(/^\s*/)[0].length;
+            if (lines[i].trim() ? pad <= deep : !/^\s+\S/.test(lines[i + 1] || "")) break;
+            inner.push(lines[i].slice(Math.min(pad, deep + 2)));
+          }
+          out += `<li>${inline(m[3])}${toHtml(inner)}</li>`;
+        }
+        out += `</${tag}>`;
+      } else {
+        const p = [];
+        do p.push(lines[i++]);
+        while (i < lines.length && lines[i].trim() && !/^\s*(```|\||#{1,6}\s|>|-{3,}\s*$)/.test(lines[i]) && !ITEM.test(lines[i]));
+        out += `<p>${p.map(inline).join("<br>")}</p>`;
+      }
+    }
+    return out;
+  }
+
+  // ---------- "## 제목"마다 잘라서 주제 만들기 ----------
+  function split(md) {
+    const topics = [];
+    let now = null, inCode = false;
+    for (let l of md.replace(/\r/g, "").split("\n")) {
+      if (/^\s*```/.test(l)) inCode = !inCode;
+      if (!inCode) {
+        l = l.replace(/^- (#{2,}\s)/, "$1"); // "- ## 제목"처럼 앞에 -가 붙은 것도 제목으로
+        const m = l.match(/^##\s+(.*)$/);
+        if (m) { topics.push((now = { title: plain(m[1]), lines: [] })); continue; }
+      }
+      if (now) now.lines.push(l);
+    }
+    // 내용이 없는 제목은 빼기
+    return topics.filter((t) => t.lines.some((l) => l.trim() && l.trim() !== "---"));
+  }
+
+  // ---------- 상태를 보고 화면 그리기 ----------
+  function render() {
+    $("tabs").innerHTML = DOCS.map((d) => `<button type="button" data-doc="${d.id}" aria-current="${d === state.doc}">${safe(d.name)}</button>`).join("");
+    renderList();
+    const t = state.topics[state.index];
+    document.body.classList.toggle("reading", state.index !== null && !!t);
+    const show = t || state.topics[0];
+    if (!show) return;
+    const n = state.topics.indexOf(show);
+    $("title").textContent = show.title;
+    $("text").innerHTML = toHtml(show.lines);
+    $("text").querySelectorAll("img").forEach((img) => img.addEventListener("error", () => {
+      const s = document.createElement("span");
+      s.className = "noimg"; s.textContent = "그림: " + img.alt;
+      img.replaceWith(s);
+    }));
+    const subs = [...$("text").querySelectorAll("h3")];
+    $("jump").innerHTML = subs.length > 1 ? subs.map((h, i) => `<button type="button" data-sub="${i}">${safe(h.textContent)}</button>`).join("") : "";
+    const near = (i, a, b) => (state.topics[i] ? `<button type="button" data-topic="${i}">${a}${safe(state.topics[i].title)}${b}</button>` : "");
+    $("move").innerHTML = near(n - 1, "← ", "") + near(n + 1, "", " →");
+  }
+
+  function renderList() {
+    const w = state.word.trim().toLowerCase();
+    const found = state.topics.map((t, i) => ({ t, i })).filter(({ t }) => !w || (t.title + "\n" + t.lines.join("\n")).toLowerCase().includes(w));
+    // 제목에 단어가 있는 주제를 먼저 보여 주기
+    if (w) found.sort((a, b) => b.t.title.toLowerCase().includes(w) - a.t.title.toLowerCase().includes(w));
+    $("count").textContent = !state.topics.length ? "" : !w ? `주제 ${found.length}개 · 제목을 누르면 그 부분만 나와요` : found.length ? `"${state.word.trim()}"이(가) 나오는 주제 ${found.length}개` : "찾는 단어가 없어요. 다른 단어로 찾아 보세요.";
+    $("list").innerHTML = found.map(({ t, i }) => `<li><button type="button" data-topic="${i}" aria-current="${i === (state.index ?? 0)}">${safe(t.title)}</button></li>`).join("");
+  }
+
+  // ---------- 문서 불러오기 ----------
+  async function load(doc) {
+    if (saved[doc.id]) return saved[doc.id];
+    const snap = $("snap");
+    if (snap) return (saved[doc.id] = split(JSON.parse(snap.textContent)[doc.id]));
+    const res = await fetch(BASE + doc.file);
+    if (!res.ok) throw new Error("응답 오류");
+    return (saved[doc.id] = split(await res.text()));
+  }
+
+  // 주소 끝의 #terms-3 을 보고 문서와 주제 고르기 (뒤로 가기 버튼도 이걸로 작동)
+  async function route() {
+    const [, id, n] = location.hash.match(/^#([a-z]+)(?:-(\d+))?$/) || [];
+    const doc = DOCS.find((d) => d.id === id) || DOCS[0];
+    if (doc !== state.doc) { state.word = ""; $("search").value = ""; }
+    state.doc = doc;
+    try {
+      if (!saved[doc.id]) { state.topics = []; state.index = null; render(); $("count").textContent = "불러오는 중..."; }
+      const topics = await load(doc);
+      if (state.doc !== doc) return; // 그사이 다른 문서를 눌렀으면 그만두기
+      state.topics = topics;
+      state.index = n && topics[n - 1] ? n - 1 : null;
+      render();
+    } catch (error) {
+      if (state.doc === doc) $("count").textContent = "문서를 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.";
+    }
+  }
+
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    if (b.dataset.doc) location.hash = b.dataset.doc;
+    else if (b.dataset.topic) { location.hash = `${state.doc.id}-${+b.dataset.topic + 1}`; scrollTo(0, 0); }
+    else if (b.dataset.sub) $("text").querySelectorAll("h3")[b.dataset.sub].scrollIntoView({ behavior: "smooth" });
+    else if (b.id === "back") { location.hash = state.doc.id; scrollTo(0, 0); }
+  });
+  $("search").addEventListener("input", (e) => { state.word = e.target.value; renderList(); });
+  addEventListener("hashchange", route);
+  route();
+}
+</script>
+</body>
+</html>
