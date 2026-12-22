@@ -4,6 +4,9 @@
 
 반응형 자기소개 포트폴리오 웹페이지 제작
 
+[📚 나의 공부 노트 보기 (공부용 추가 페이지)](https://dana735.github.io/Task-1-1-Portfolio/study.html)
+
+
 ---
 
 ## 1. 프로젝트 소개
